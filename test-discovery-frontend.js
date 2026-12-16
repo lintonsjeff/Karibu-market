@@ -1,0 +1,26 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'..'),app=fs.readFileSync(path.join(root,'public/app.js'),'utf8'),html=fs.readFileSync(path.join(root,'public/index.html'),'utf8');
+assert.match(app,/baseData:null/,'frontend keeps a clean bootstrap snapshot');
+assert.match(app,/async function performMarketplaceSearch\(/,'frontend has a dedicated submitted-search workflow');
+assert.match(app,/api\('\/api\/discovery\/businesses\?'\+params\.toString\(\)\)/,'search calls the business discovery API');
+assert.match(app,/api\('\/api\/discovery\/listings\?'\+params\.toString\(\)\)/,'search calls the listing discovery API');
+assert.match(app,/country:'KE',limit:'200'/,'search is scoped to Kenya and uses bounded page size');
+assert.match(app,/params\.set\('area',area\)/,'server discovery requests include the selected estate, town or area');
+assert.match(app,/listingArea=state\.areaQuery\|\|\(\$\('#nearby-area'\)/,'nearby area also scopes product and service listings');
+assert.ok(app.includes("$('#nearby-area').addEventListener('change',()=>{performMarketplaceSearch($('#search')?.value||'');renderDiscovery();});"),'changing the nearby area refreshes server discovery and recommendations');
+assert.match(app,/mergeDiscoveryRows\(state\.baseData\.businesses,businessData\.businesses\)/,'business records are merged by ID with bootstrap data');
+assert.match(app,/mergeDiscoveryRows\(state\.baseData\.listings,listingData\.listings\)/,'listing records are merged by ID with bootstrap data');
+assert.match(app,/if\(requestId!==state\.searchRequestId\)return/,'stale search responses are ignored');
+assert.match(app,/Showing the available local results/,'search falls back to local bootstrap data on API failure');
+assert.match(app,/state\.baseData=data;state\.data=data/,'refresh stores the bootstrap snapshot');
+assert.match(app,/performMarketplaceSearch\(\$\('#search'\)\.value\)/,'Search button submits the entered query');
+assert.match(html,/id="search-btn"/,'home page retains its Search button');
+assert.match(html,/id="search-suggestions"/,'home page retains its search suggestions');
+
+assert.match(html,/id="discovery-listings"/,'homepage includes a nearby recommendations panel');
+assert.match(app,/new URLSearchParams\(\{area\}\)/,'recommendations use the selected nearby estate or town');
+assert.match(app,/businessLat.*businessLng/s,'recommendations use business map pins when available');
+assert.match(app,/Your phone location stays on this device/,'GPS ranking is performed locally without sending user coordinates');
+assert.match(app,/data-discovery-ask/,'recommendations retain direct seller contact actions');
+console.log('PASS: home-page search and location-aware recommendations preserve local fallback and seller contact actions');

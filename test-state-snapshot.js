@@ -1,0 +1,12 @@
+'use strict';
+const assert = require('node:assert/strict');
+const { createSnapshot, parseSnapshot, FORMAT } = require('../db/state-snapshot');
+const state = { users: [{ id: 'u1', email: 'test@example.com' }], listings: [], businesses: [] };
+const snapshot = createSnapshot(state, '2026-12-13T00:00:00.000Z');
+assert.equal(snapshot.format, FORMAT);
+assert.deepEqual(parseSnapshot(JSON.stringify(snapshot)).state, state);
+assert.throws(() => parseSnapshot(JSON.stringify({ ...snapshot, state: { ...state, users: [] } })), /checksum mismatch/);
+assert.throws(() => createSnapshot({ users: {}, listings: [] }), /must be an array/);
+assert.throws(() => parseSnapshot('{broken'), /valid JSON/);
+assert.throws(() => parseSnapshot(JSON.stringify({ ...snapshot, format: 'other' })), /Unsupported/);
+console.log('State snapshot checksum and validation tests passed.');

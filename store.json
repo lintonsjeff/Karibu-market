@@ -1,0 +1,220 @@
+{
+  "businesses": [
+    {
+      "id": "b1",
+      "name": "Umoja Fresh Mart",
+      "category": "Groceries",
+      "description": "Fresh produce, household essentials and everyday shopping.",
+      "phone": "+254700000001",
+      "whatsapp": "+254700000001",
+      "area": "Umoja, Nairobi",
+      "lat": -1.2792,
+      "lng": 36.8958,
+      "isOpen": true,
+      "hours": "Mon–Sat, 7:00 AM–9:00 PM",
+      "verified": true,
+      "followers": 126
+    },
+    {
+      "id": "b2",
+      "name": "Eastlands Auto Care",
+      "category": "Mechanics",
+      "description": "Vehicle diagnostics, servicing and reliable repairs.",
+      "phone": "+254700000002",
+      "whatsapp": "+254700000002",
+      "area": "Umoja Innercore, Nairobi",
+      "lat": -1.281,
+      "lng": 36.899,
+      "isOpen": false,
+      "hours": "Mon–Sat, 8:00 AM–6:00 PM",
+      "verified": false,
+      "followers": 54
+    },
+    {
+      "id": "b3",
+      "name": "Mama Njeri Kitchen",
+      "category": "Restaurants",
+      "description": "Fresh local meals, snacks and delivery within the neighbourhood.",
+      "phone": "+254700000003",
+      "whatsapp": "+254700000003",
+      "area": "Umoja 1, Nairobi",
+      "lat": -1.2765,
+      "lng": 36.891,
+      "isOpen": true,
+      "hours": "Daily, 8:00 AM–8:00 PM",
+      "verified": true,
+      "followers": 208
+    }
+  ],
+  "listings": [
+    {
+      "id": "l1",
+      "businessId": "b1",
+      "title": "Fresh farm tomatoes",
+      "kind": "Product",
+      "price": 120,
+      "unit": "per kg",
+      "description": "Fresh tomatoes sourced from local farms.",
+      "category": "Groceries",
+      "area": "Umoja, Nairobi",
+      "createdAt": "2026-12-09T12:46:07.486Z"
+    },
+    {
+      "id": "l2",
+      "businessId": "b2",
+      "title": "Vehicle diagnostics",
+      "kind": "Service",
+      "price": 1500,
+      "unit": "starting from",
+      "description": "Computerised vehicle fault diagnosis.",
+      "category": "Mechanics",
+      "area": "Umoja Innercore, Nairobi",
+      "createdAt": "2026-12-09T12:46:07.488Z"
+    },
+    {
+      "id": "l3",
+      "businessId": "b3",
+      "title": "Beef pilau lunch",
+      "kind": "Product",
+      "price": 250,
+      "unit": "per plate",
+      "description": "A generous plate of freshly prepared pilau.",
+      "category": "Restaurants",
+      "area": "Umoja 1, Nairobi",
+      "createdAt": "2026-12-09T12:46:07.488Z"
+    }
+  ],
+  "reels": [
+    {
+      "id": "r1",
+      "businessId": "b3",
+      "caption": "Today’s lunch is ready! Karibu for fresh, delicious meals.",
+      "likes": 18,
+      "comments": [],
+      "createdAt": "2026-12-09T12:46:07.488Z",
+      "videoUrl": ""
+    }
+  ],
+  "events": [
+    {
+      "id": "e1",
+      "title": "Umoja neighbourhood clean-up",
+      "description": "Join neighbours for a community clean-up morning.",
+      "venue": "Umoja Chief’s Camp area",
+      "area": "Umoja, Nairobi",
+      "date": "2026-12-12",
+      "time": "08:00",
+      "organiser": "Umoja Community",
+      "attendees": 32,
+      "createdAt": "2026-12-09T12:46:07.488Z"
+    }
+  ],
+  "communityPosts": [
+    {
+      "id": "c1",
+      "category": "Community notice",
+      "title": "Umoja neighbourhood clean-up volunteers",
+      "description": "Neighbours are welcome to join the community clean-up. Please bring gloves if available and meet the organisers at the venue.",
+      "area": "Umoja, Nairobi",
+      "venue": "Umoja Chief’s Camp area",
+      "authorName": "Umoja Community",
+      "createdAt": "2026-12-09T12:46:07.488Z",
+      "status": "published"
+    }
+  ],
+  "ads": [
+    {
+      "id": "a1",
+      "businessId": "b1",
+      "title": "Fresh produce offers this week",
+      "description": "Ask in-store about this week’s market offers.",
+      "placement": "Sponsored business",
+      "active": true,
+      "createdAt": "2026-12-09T12:46:07.488Z"
+    }
+  ],
+  "reviews": [],
+  "follows": [],
+  "saved": [],
+  "users": [
+    {
+      "id": "user_87e6ee1899",
+      "name": "Audit User",
+      "email": "audit@example.test",
+      "role": "customer",
+      "salt": "4ef73516d626ace06ba3ed8ea45a939d",
+      "passwordHash": "17e8f69b073c0fc2f5e4c00810f60f56fd5baee0e8d6455a4e0e9cd4029cb94a2889c79f568e3d42df65d4917848fa847380e0f0ac556512df3ae7cd48005070",
+      "createdAt": "2026-12-09T12:46:27.965Z"
+    }
+  ],
+  "sessions": [
+    {
+      "userId": "user_87e6ee1899",
+      "tokenHash": "b7246ae4185a80a57791304514786b8843dfaba5c4368e7ce4fb6c140050ee07",
+      "expiresAt": 1798029987966
+    }
+  ],
+  "messages": [],
+  "notifications": [],
+  "eventAttendees": [],
+  "reelLikes": [],
+  "reports": [],
+  "verificationRequests": [],
+  "blocks": [],
+  "serviceRequests": [],
+  "sellerOrders": [],
+  "sellerLedger": [],
+  "suppliers": [],
+  "stockPurchases": [],
+  "stockMovements": [],
+  "jobs": [],
+  "jobApplications": [],
+  "branches": [],
+  "branchInventory": [],
+  "complaints": [],
+  "sellerFollowUps": [],
+  "sellerCustomerRecords": [],
+  "communityLikes": [],
+  "communityComments": [],
+  "communityGroups": [],
+  "communityGroupMembers": [],
+  "communityGroupPosts": [],
+  "communityGroupEvents": [],
+  "communityGroupPolls": [],
+  "communityGroupPollVotes": [],
+  "communityGroupReports": [],
+  "communityGroupMessages": [],
+  "sellerStaff": [],
+  "staffActivity": [],
+  "salesTargets": [],
+  "sellerDocuments": [],
+  "documentPayments": [],
+  "customerCredits": [],
+  "creditPayments": [],
+  "cashShifts": [],
+  "shiftMovements": [],
+  "staffSchedules": [],
+  "staffAttendance": [],
+  "staffLeaveRequests": [],
+  "staffPayroll": [],
+  "staffPerformanceTargets": [],
+  "branchDailyReports": [],
+  "branchTransfers": [],
+  "supplierPayments": [],
+  "supplierReturns": [],
+  "supplierDisputes": [],
+  "purchaseReconciliations": [],
+  "supplierContracts": [],
+  "supplierCommunications": [],
+  "supplierReminders": [],
+  "inventoryBatches": [],
+  "productVariants": [],
+  "posSales": [],
+  "savedSearches": [],
+  "customerInteractions": [],
+  "loyaltyPrograms": [],
+  "loyaltyMembers": [],
+  "loyaltyTransactions": [],
+  "reviewVotes": [],
+  "reviewReports": []
+}

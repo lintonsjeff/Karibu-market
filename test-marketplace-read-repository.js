@@ -1,0 +1,27 @@
+'use strict';
+const assert = require('node:assert/strict');
+const { createMarketplaceReadRepository } = require('../db/marketplace-read-repository');
+const calls = [];
+const client = { async query(sql, values) { calls.push({ sql, values }); return { rows: [{ id: 'b1', legacy_payload: { id: 'b1', name: 'Umoja Shop', customField: 'kept' } }] }; } };
+(async () => {
+  const repo = createMarketplaceReadRepository(client);
+  const businesses = await repo.listBusinesses({ countryCode: 'ke', query: 'Umoja', area: 'Umoja 2', limit: 20, offset: 5 });
+  assert.deepEqual(businesses, [{ id: 'b1', name: 'Umoja Shop', customField: 'kept' }]);
+  assert.match(calls[0].sql, /FROM businesses WHERE country_code = \$1 AND name ILIKE \$2 AND \(COALESCE\(legacy_payload->>'area', ''\) ILIKE \$3 OR EXISTS \(SELECT 1 FROM business_profiles bp WHERE bp.business_id = businesses.id AND COALESCE\(bp.area, ''\) ILIKE \$3\) OR EXISTS \(SELECT 1 FROM business_branches br WHERE br.business_id = businesses.id AND COALESCE\(br.area, ''\) ILIKE \$3\)\) ORDER BY id ASC LIMIT \$4 OFFSET \$5/);
+  assert.deepEqual(calls[0].values, ['KE', '%Umoja%', '%Umoja 2%', 20, 5]);
+  await repo.listListings({ businessId: 'biz-1', countryCode: 'KE', area: 'Umoja' });
+  assert.match(calls[1].sql, /FROM listings WHERE country_code = \$1 AND \(COALESCE\(legacy_payload->>'area', ''\) ILIKE \$2 OR EXISTS \(SELECT 1 FROM businesses b WHERE b.id = listings.business_id AND COALESCE\(b.legacy_payload->>'area', ''\) ILIKE \$2\)\) AND business_id = \$3 ORDER BY id ASC LIMIT \$4 OFFSET \$5/);
+  assert.deepEqual(calls[1].values, ['KE', '%Umoja%', 'biz-1', 100, 0]);
+  const branches = await repo.listBranches({ businessId: 'biz-1', area: 'Umoja', query: 'Main', limit: 10, offset: 2 });
+  assert.deepEqual(branches, [{ id: 'b1', name: 'Umoja Shop', customField: 'kept', businessId: undefined, businessName: undefined, businessCategory: undefined }]);
+  assert.match(calls[2].sql, /FROM business_branches br JOIN businesses b ON b.id = br.business_id LEFT JOIN business_profiles bp ON bp.business_id = b.id WHERE br.business_id = \$1 AND COALESCE\(br.area, ''\) ILIKE \$2 AND \(br.name ILIKE \$3 OR COALESCE\(br.address, ''\) ILIKE \$3 OR COALESCE\(br.area, ''\) ILIKE \$3\) ORDER BY br.id ASC LIMIT \$4 OFFSET \$5/);
+  assert.deepEqual(calls[2].values, ['biz-1', '%Umoja%', '%Main%', 10, 2]);
+  await assert.rejects(repo.listBranches({ query: 'x'.repeat(121) }), /120 characters/);
+  await assert.rejects(repo.listBusinesses({ limit: 201 }), /Page limit/);
+  await assert.rejects(repo.listBusinesses({ area: 'x'.repeat(101) }), /Area/);
+  await assert.rejects(repo.listListings({ offset: -1 }), /Page offset/);
+  await assert.rejects(repo.listBusinesses({ countryCode: 'KEN' }), /Country code/);
+  await assert.rejects(repo.listListings({ query: 'x'.repeat(121) }), /120 characters/);
+  assert.throws(() => createMarketplaceReadRepository({}), /query client/);
+  console.log('Marketplace relational read repository tests passed.');
+})().catch(error => { console.error(error); process.exitCode = 1; });

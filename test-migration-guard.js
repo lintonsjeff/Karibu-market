@@ -1,0 +1,10 @@
+'use strict';
+const assert = require('node:assert/strict');
+const { validateMigrationIntent } = require('../db/migration-guard');
+const base = { DATABASE_URL: 'postgres://localhost/karibu_test', KARIBU_MIGRATION_TARGET: 'staging', NODE_ENV: 'test' };
+assert.equal(validateMigrationIntent({ argv: ['--confirm-staging-import'], env: base }).ok, true);
+assert.equal(validateMigrationIntent({ argv: [], env: base }).ok, false);
+assert.ok(validateMigrationIntent({ argv: ['--confirm-staging-import'], env: { ...base, KARIBU_MIGRATION_TARGET: 'production' } }).errors.some(x => x.includes('staging')));
+assert.ok(validateMigrationIntent({ argv: ['--confirm-staging-import'], env: { ...base, NODE_ENV: 'production' } }).errors.some(x => x.includes('NODE_ENV=production')));
+assert.ok(validateMigrationIntent({ argv: ['--confirm-staging-import'], env: { ...base, DATABASE_URL: '' } }).errors.some(x => x.includes('DATABASE_URL')));
+console.log('PostgreSQL migration intent guard tests passed.');

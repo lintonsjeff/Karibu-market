@@ -1,0 +1,32 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.join(__dirname, '..');
+const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
+const docker = fs.readFileSync(path.join(root, 'Dockerfile'), 'utf8');
+const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+assert(server.includes("p==='/api/health'"), 'liveness endpoint exists');
+assert(server.includes("p==='/api/ready'"), 'readiness endpoint exists');
+assert(server.includes("ready?200:503"), 'readiness returns an unavailable status when dependencies are not ready');
+assert(server.includes("process.once('SIGTERM'"), 'SIGTERM handler is registered once');
+assert(server.includes("process.once('SIGINT'"), 'SIGINT handler is registered once');
+assert(server.includes('postgresStore.close()'), 'database pool closes during shutdown');
+assert(docker.includes('HEALTHCHECK'), 'container has a health check');
+assert(docker.includes('/api/ready'), 'container health check uses readiness endpoint');
+assert.equal(pkg.version, '3.61.0');
+assert(server.includes("require('./package.json').version"), 'server reads release version from package metadata');
+assert(!server.includes("version:'3.53.0'"), 'health endpoints do not expose stale release version');
+assert(fs.existsSync(path.join(root, 'DATABASE-BACKUP-RESTORE-v3.56.md')), 'database backup and restore runbook exists');
+assert(pkg.scripts['backup:postgres'], 'PostgreSQL backup command is registered');
+assert(pkg.scripts['restore:postgres'], 'PostgreSQL restore command is registered');
+
+const restore = fs.readFileSync(path.join(root, 'scripts/restore-postgres-state.js'), 'utf8');
+assert(restore.includes('--confirm-empty-database'), 'restore requires explicit empty-database confirmation');
+assert(restore.includes('Target database is not empty'), 'restore protects existing database data');
+assert(restore.includes('ROLLBACK'), 'restore rolls back on failure');
+const backup = fs.readFileSync(path.join(root, 'scripts/backup-postgres-state.js'), 'utf8');
+assert(backup.includes("flag: 'wx'"), 'backup refuses to overwrite an existing file');
+assert(backup.includes('0o600'), 'backup file permissions are owner-only where supported');
+
+console.log('Deployment operations checks passed.');

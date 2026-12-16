@@ -1,0 +1,28 @@
+'use strict';
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{spawn}=require('node:child_process'),assert=require('node:assert/strict');
+(async()=>{
+ const root=path.resolve(__dirname,'..'),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'karibu-discovery-')),port=19000+Math.floor(Math.random()*1000);
+ for(const name of ['server.js','package.json','public','data','db'])fs.cpSync(path.join(root,name),path.join(tmp,name),{recursive:true});
+ const storePath=path.join(tmp,'data','store.json');const seeded=JSON.parse(fs.readFileSync(storePath,'utf8'));seeded.branches=[{id:'br-umoja-main',businessId:'b1',name:'Umoja Fresh Mart - Main Branch',area:'Umoja 2, Nairobi',address:'Umoja Innercore, Nairobi',lat:-1.279,lng:36.896,isOpen:true}];fs.writeFileSync(storePath,JSON.stringify(seeded));
+ const child=spawn(process.execPath,['server.js'],{cwd:tmp,env:{...process.env,NODE_ENV:'test',PORT:String(port),DATABASE_URL:''},stdio:'ignore'}),base=`http://127.0.0.1:${port}`;
+ try{
+  let ready=false;for(let i=0;i<80;i++){try{const r=await fetch(base+'/api/health');if(r.ok){ready=true;break;}}catch{}await new Promise(resolve=>setTimeout(resolve,100));}assert(ready,'server starts');
+  let response=await fetch(base+'/api/discovery/businesses');assert.equal(response.status,200);let data=await response.json();assert(Array.isArray(data.businesses));assert.equal(data.pagination.source,'json');assert.equal(data.pagination.limit,50);
+  response=await fetch(base+'/api/discovery/businesses?q=Umoja');data=await response.json();assert(data.businesses.every(b=>String(b.name||'').toLowerCase().includes('umoja')),'business search filters names');
+  response=await fetch(base+'/api/discovery/businesses?area=Umoja');data=await response.json();assert(data.businesses.length>0&&data.businesses.every(b=>String(b.area||'').toLowerCase().includes('umoja')),'business search filters by area');
+  response=await fetch(base+'/api/discovery/listings?area=Umoja');data=await response.json();assert(data.listings.length>0&&data.listings.every(l=>`${l.area||''} ${((JSON.parse(fs.readFileSync(path.join(tmp,'data','store.json'),'utf8')).businesses||[]).find(b=>b.id===l.businessId)?.area||'')}`.toLowerCase().includes('umoja')),'listing search filters by listing or business area');
+  response=await fetch(base+'/api/discovery/branches?area=Umoja%202');assert.equal(response.status,200);data=await response.json();assert.equal(data.branches.length,1,'branch discovery filters by branch area');assert.equal(data.branches[0].businessName,'Umoja Fresh Mart','branch results include parent business');assert.equal(data.branches[0].businessId,'b1');assert.equal(data.pagination.source,'json');
+  response=await fetch(base+'/api/discovery/branches?q=Main&businessId=b1');data=await response.json();assert.equal(data.branches.length,1,'branch discovery supports name and business filters');
+  response=await fetch(base+'/api/discovery/branches?area='+encodeURIComponent('x'.repeat(101)));assert.equal(response.status,400,'oversized branch area is rejected');
+  response=await fetch(base+'/api/discovery/listings');assert.equal(response.status,200);data=await response.json();assert(Array.isArray(data.listings));assert.equal(data.pagination.source,'json');
+  response=await fetch(base+'/api/discovery/recommendations?area=Umoja');assert.equal(response.status,200);data=await response.json();assert(Array.isArray(data.recommendations)&&data.recommendations.length>0,'recommendations return available listings');assert(data.recommendations.some(x=>String(x.area||x.businessArea||'').toLowerCase().includes('umoja')),'selected-area listings are represented');assert(data.recommendations.every(x=>typeof x.businessIsOpen==='boolean'&&Object.hasOwn(x,'businessLat')&&Object.hasOwn(x,'businessLng')),'recommendations expose business status and optional map coordinates for client-side ranking');assert(data.recommendations.every(x=>(x.businessLat===null&&x.businessLng===null)||(Number.isFinite(x.businessLat)&&Number.isFinite(x.businessLng))),'missing business pins stay null rather than becoming false coordinates');assert.equal(data.area,'umoja','recommendations report normalized selected area');
+  response=await fetch(base+'/api/discovery/listings?businessId=b1');data=await response.json();assert(data.listings.every(l=>l.businessId==='b1'),'listing business filter is applied');
+  response=await fetch(base+'/api/discovery/listings?q=tomato');data=await response.json();assert(data.listings.every(l=>String(l.title||'').toLowerCase().includes('tomato')),'listing title search filters results');
+  response=await fetch(base+'/api/discovery/businesses?area='+encodeURIComponent('x'.repeat(101)));assert.equal(response.status,400,'oversized area is rejected');
+  response=await fetch(base+'/api/discovery/businesses?limit=201');assert.equal(response.status,400,'limit is bounded');
+  response=await fetch(base+'/api/discovery/listings?offset=-1');assert.equal(response.status,400,'negative offset is rejected');
+  response=await fetch(base+'/api/discovery/businesses?country=KEN');assert.equal(response.status,400,'invalid country code is rejected');
+  response=await fetch(base+'/api/discovery/listings?q='+encodeURIComponent('x'.repeat(121)));assert.equal(response.status,400,'oversized search query is rejected');
+  console.log('PASS: public business/listing/branch discovery endpoints, JSON compatibility fallback, search, business filter, pagination defaults, area filtering, smarter recommendations and input validation');
+ }finally{child.kill('SIGTERM');fs.rmSync(tmp,{recursive:true,force:true});}
+})().catch(error=>{console.error(error);process.exit(1)});
