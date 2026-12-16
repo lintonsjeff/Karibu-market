@@ -5,6 +5,7 @@ COPY package.json ./
 RUN npm install --omit=dev --no-audit --no-fund
 COPY server.js ./server.js
 COPY db ./db
+COPY data ./data
 COPY public ./public
 USER node
 EXPOSE 8080
